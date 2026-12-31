@@ -12,12 +12,17 @@ globalThis.fetch = vi.fn(() =>
 
 // --- localStorage ------------------------------------------------------
 const storage = new Map()
-globalThis.localStorage = {
-  getItem: (k) => (storage.has(k) ? storage.get(k) : null),
-  setItem: (k, v) => storage.set(k, String(v)),
-  removeItem: (k) => storage.delete(k),
-  clear: () => storage.clear(),
-}
+// Defined, not assigned: the property of the jsdom window has only a getter
+Object.defineProperty(globalThis, 'localStorage', {
+  value: {
+    getItem: (k) => (storage.has(k) ? storage.get(k) : null),
+    setItem: (k, v) => { storage.set(k, String(v)) },
+    removeItem: (k) => { storage.delete(k) },
+    clear: () => { storage.clear() },
+  },
+  configurable: true,
+  writable: true,
+})
 
 // --- observers / viewport ---------------------------------------------
 globalThis.ResizeObserver = class {
